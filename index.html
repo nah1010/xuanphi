@@ -3,36 +3,431 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Web Mẫu Của Tôi</title>
-    <link rel="stylesheet" href="style.css">
+    <title>XuanPhi Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CSS CHUNG & RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+        }
+
+        /* --- 2. GIAO DIỆN KHÓA MẬT KHẨU (PASSWORD SCREEN) --- */
+        #password-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 30, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(15px);
+            transition: all 0.5s ease;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            max-width: 400px;
+            width: 90%;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        /* Chữ XuanPhi Web kiểu nghệ thuật */
+        .login-box h1 {
+            font-family: 'Grand Hotel', cursive;
+            font-size: 3.5rem;
+            color: #ffeb3b;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+
+        .login-box p {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #ffeb3b;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(255, 235, 59, 0.3);
+        }
+
+        .login-box button {
+            background: linear-gradient(45deg, #ffeb3b, #fbc02d);
+            border: none;
+            padding: 12px 35px;
+            font-weight: bold;
+            color: #111;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 235, 59, 0.3);
+        }
+
+        .login-box button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 235, 59, 0.5);
+        }
+
+        #error-msg {
+            color: #ff4757;
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-height: 20px;
+        }
+
+        /* --- 3. GIAO DIỆN CHÍNH (MAIN CONTENT) --- */
+        #main-content {
+            display: none; /* Ẩn đi lúc đầu, hiện sau khi nhập đúng pass */
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        /* Header của trang */
+        header {
+            height: 100px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        /* Chữ tiêu đề màu vàng cực nổi bật */
+        .main-title {
+            font-family: 'Grand Hotel', cursive;
+            font-size: 38px;
+            color: #ffd700;
+            text-align: center;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 215, 0, 0.4);
+            animation: glow 2s infinite alternate;
+        }
+
+        /* --- 4. ICON ZALO GÓC TRÊN BÊN PHẢI --- */
+        .zalo-container {
+            position: absolute;
+            right: 30px;
+            top: 30px;
+            display: flex;
+            align-items: center;
+            z-index: 100;
+        }
+
+        /* Tooltip liên hệ */
+        .zalo-tooltip {
+            background-color: #0084FF;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-right: 12px;
+            opacity: 0;
+            transform: translateX(15px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+            box-shadow: 0 4px 15px rgba(0, 132, 255, 0.4);
+            white-space: nowrap;
+        }
+
+        /* Icon Zalo vẽ bằng SVG */
+        .zalo-icon {
+            width: 42px;
+            height: 42px;
+            background-color: #0084ff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .zalo-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+
+        /* Hiệu ứng khi rê chuột vào cụm Zalo */
+        .zalo-container:hover .zalo-tooltip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .zalo-container:hover .zalo-icon {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 0 20px rgba(0, 132, 255, 0.8);
+        }
+
+        /* --- 5. GRID 4 ICON CHIẾM TOÀN MÀN HÌNH --- */
+        .grid-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 120px);
+        }
+
+        .grid-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 25px;
+            text-decoration: none;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .grid-item i {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            transition: transform 0.4s;
+        }
+
+        /* Style riêng biệt cho từng mạng xã hội */
+        .gmail {
+            background: linear-gradient(135deg, #ff5252, #c62828);
+        }
+        .youtube {
+            background: linear-gradient(135deg, #ff0000, #b71c1c);
+        }
+        .tiktok {
+            background: linear-gradient(135deg, #010101, #4c4c4c);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .facebook {
+            background: linear-gradient(135deg, #1877f2, #0d47a1);
+        }
+
+        /* Hiệu ứng hover cho các ô vuông */
+        .grid-item:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .grid-item:hover i {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        /* Phản chiếu bóng sáng khi di chuột qua */
+        .grid-item::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: 0.8s;
+            opacity: 0;
+        }
+
+        .grid-item:hover::after {
+            left: 120%;
+            top: 120%;
+            opacity: 1;
+        }
+
+        /* --- KEYFRAMES ANIMATION --- */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.6);
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo">MyWebsite</div>
-        <nav>
-            <ul>
-                <li><a href="#">Trang chủ</a></li>
-                <li><a href="#">Dịch vụ</a></li>
-                <li><a href="#">Liên hệ</a></li>
-            </ul>
-        </nav>
-    </header>
+    <div id="password-screen">
+        <div class="login-box" id="password-box">
+            <h1>XuanPhi Web</h1>
+            <p>Vui lòng nhập mật khẩu để tiếp tục truy cập</p>
+            <div class="input-group">
+                <input type="password" id="password-input" placeholder="Nhập mật khẩu..." onkeypress="handleKeyPress(event)">
+            </div>
+            <button onclick="checkPassword()">Xác nhận</button>
+            <div id="error-msg"></div>
+        </div>
+    </div>
 
-    <main>
-        <section class="hero">
-            <h1>Chào mừng bạn đến với trang web mẫu!</h1>
-            <p>Đây là giao diện được thiết kế đơn giản bằng HTML, CSS và JavaScript.</p>
-            <button id="clickBtn">Bấm vào đây nè!</button>
-            <p id="message" class="hidden">🎉 Cảm ơn bạn đã trải nghiệm! Chúc một ngày tốt lành. 🎉</p>
-        </section>
-    </main>
+    <div id="main-content">
+        <header>
+            <div class="main-title">XuanPhi Entertainment Hub</div>
+            
+            <div class="zalo-container" onclick="copyAndGoZalo()">
+                <div class="zalo-tooltip">Liên Hệ: 0368622960</div>
+                <div class="zalo-icon" title="Click để sao chép SĐT và liên hệ Zalo">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2C6.477,2,2,6.477,2,12c0,1.86,0.507,3.6,1.388,5.097L2.05,21.55c-0.12,0.39-0.01,0.81,0.28,1.1c0.2,0.2,0.47,0.31,0.75,0.31c0.11,0,0.23-0.02,0.34-0.06l4.57-1.79C9.377,21.643,10.66,22,12,22c5.523,0,10-4.477,10-10C22,6.477,17.523,2,12,2z M15.75,15c-0.41,0-0.75-0.34-0.75-0.75V11.5H9.5V14.25c0,0.41-0.34,0.75-0.75,0.75S8,14.66,8,14.25v-4.5C8,9.34,8.34,9,8.75,9h6.5c0.41,0,0.75,0.34,0.75,0.75v4.5C16,14.66,15.66,15,15.75,15z"/>
+                    </svg>
+                </div>
+            </div>
+        </header>
 
-    <footer>
-        <p>&copy; 2026 Trang Web Mẫu. Được tạo bởi Gemini.</p>
-    </footer>
+        <div class="grid-container">
+            <a href="https://mail.google.com" target="_blank" class="grid-item gmail">
+                <i class="fa-solid fa-envelope"></i>
+                <span>GMAIL</span>
+            </a>
+            <a href="https://www.youtube.com" target="_blank" class="grid-item youtube">
+                <i class="fa-brands fa-youtube"></i>
+                <span>YOUTUBE</span>
+            </a>
+            <a href="https://www.tiktok.com" target="_blank" class="grid-item tiktok">
+                <i class="fa-brands fa-tiktok"></i>
+                <span>TIKTOK</span>
+            </a>
+            <a href="https://www.facebook.com" target="_blank" class="grid-item facebook">
+                <i class="fa-brands fa-facebook"></i>
+                <span>FACEBOOK</span>
+            </a>
+        </div>
+    </div>
 
-    <script src="script.js"></script>
+    <script>
+        let attempts = 0; // Biến đếm số lần nhập sai
+
+        // Xử lý kiểm tra mật khẩu
+        function checkPassword() {
+            const inputField = document.getElementById('password-input');
+            const password = inputField.value;
+            const errorMsg = document.getElementById('error-msg');
+            const passwordBox = document.getElementById('password-box');
+
+            if (password === "xuanphi2011") {
+                // Nhập ĐÚNG: Ẩn màn hình đăng nhập, hiện trang web chính
+                document.getElementById('password-screen').style.display = 'none';
+                
+                const mainContent = document.getElementById('main-content');
+                mainContent.style.display = 'flex';
+                // Delay một xíu để tạo hiệu ứng chuyển cảnh mượt mà
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                }, 50);
+            } else {
+                // Nhập SAI
+                attempts++;
+                inputField.value = ''; // Tự động xóa sạch nội dung ô mật khẩu
+                
+                if (attempts >= 3) {
+                    // Sai quá 3 lần: Khóa và hiện thông báo từ chối
+                    passwordBox.innerHTML = `
+                        <h1 style="color: #ff4757; font-family: sans-serif; font-size: 2rem;">Bạn không được vào web :D</h1>
+                        <p style="margin-top: 15px;">Truy cập bị từ chối do nhập sai mật khẩu quá nhiều lần.</p>
+                    `;
+                } else {
+                    // Chưa quá 3 lần: Báo lỗi và cho nhập lại
+                    errorMsg.innerText = `Mật khẩu không chính xác! Bạn còn ${3 - attempts} lần thử.`;
+                    
+                    // Thêm hiệu ứng rung lắc nhẹ khi nhập sai (Rung hộp đăng nhập)
+                    passwordBox.style.animation = 'none';
+                    setTimeout(() => {
+                        passwordBox.style.animation = 'shake 0.4s ease';
+                    }, 10);
+                }
+            }
+        }
+
+        // Hỗ trợ nhấn nút Enter để đăng nhập nhanh
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        }
+
+        // Xử lý khi nhấn nút Zalo: Tự động copy SĐT và chuyển trang
+        function copyAndGoZalo() {
+            const phoneNumber = "0368622960";
+            
+            // Thực hiện copy tự động vào khay nhớ tạm (Clipboard)
+            navigator.clipboard.writeText(phoneNumber).then(() => {
+                alert("🎉 Đã tự động sao chép số điện thoại: " + phoneNumber);
+                // Mở link chat Zalo trong tab mới
+                window.open("https://zalo.me/0368622960", "_blank");
+            }).catch(err => {
+                // Đề phòng trường hợp trình duyệt không hỗ trợ copy tự động
+                alert("Không thể tự sao chép! Bạn vui lòng lưu lại số: " + phoneNumber);
+                window.open("https://zalo.me/0368622960", "_blank");
+            });
+        }
+    </script>
+
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+    </style>
 </body>
 </html>
-
